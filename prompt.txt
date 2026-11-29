@@ -5,3 +5,5 @@ Gambar berita wajib jelas dan detail secara menyeluruh
 Blok 42 cerita, 12 region pindah bagian top saja jangan border jelek
 Jangan di bottom
 Pake border ngak papa.. Asal jangan di bawah
+Perbaiki lagi apa yang kamu kurang dari top leaderboard lalu tambahkan
+Akun ke 3 perbaiki lagi pelajari kelemahan, upgrade lagi

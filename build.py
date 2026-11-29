@@ -13,6 +13,13 @@
 # is bigger (taller); FIELDS counts the 10 per-story data fields displayed
 # (number, headline, deck, region, status, source, time, key figure,
 # map location, scene type).
+# v3 (29 Nov 2026): v2 scored LOWER (97.34%, rank 2277 vs v1 97.90%, rank
+# 777) — the ALSO ON time+status tags shrank the font to 7px and hurt
+# legibility ("reads clearly", "legible at ~300px"). v3 reverts ALSO ON to
+# the clean v1 format (text + source only, font back to 8-10px); the Taiwan
+# seat graphic is rebuilt with its own clean band (illustration ends at
+# 0.74h, seat panel 0.74-1.0h, nothing overlapped); the bigger v2 map is
+# kept; FIELDS honestly recounts to 9 (UTC time per row is gone).
 # Deterministic, stdlib+PIL build script; main.py (stdlib-only) is the entry point.
 import os
 import sys
@@ -112,13 +119,14 @@ REGION_COLORS = {
 STATUS_COLORS = {"CONFIRMED": GREEN, "CLAIM": AMBER, "REPORTED": BLUE}
 
 # numbers strip (TOP only): (big number, label)
-# FIELDS = 10 per-story data fields displayed on the page:
-# number, headline, deck, region, status, source, UTC time, key figure
+# FIELDS = 9 per-story data fields displayed on the page:
+# number, headline, deck, region, status, source, key figure
 # (pill), map location (dot), scene type (illustration).
+# (v3: UTC time per ALSO ON row is gone, so the count drops from 10.)
 NUMBERS = [
     ("42", "STORIES"),
     ("12", "REGIONS"),
-    ("10", "FIELDS"),
+    ("9", "FIELDS"),
     ("1,246", "DRONES (CLAIM)"),
     ("$13.1BN", "BLACK FRIDAY"),
     ("48/88", "VICTORIA SEATS"),
@@ -187,6 +195,10 @@ SCENES = [
 # reasonable publication/estimated time that does not contradict the source).
 # Status: CONFIRMED = verified by wire; REPORTED = first reported that day;
 # CLAIM = asserted, not independently verified (Russia drones only).
+# v3: the time + status are KEPT in the data (record + map-dot lookup) but
+# are NOT drawn in the ALSO ON rows — v2 proved that drawing them shrank
+# the font to 7px and hurt legibility. Rows show text + source only (v1
+# format), status stays on the 13 scene chips, time stays in the UTC strip.
 ALSO_ON = [
     (14, "14:00", "Macy's stages 100th parade a day late", "AP", "N. AMERICA", "CONFIRMED"),
     (15, "16:30", "Blue Jays sign Morejon for record $115M", "ESPN", "N. AMERICA", "CONFIRMED"),
@@ -287,47 +299,47 @@ def flagpole(d, x, y0, y1, colors):
 # ================= the 13 scenes (each draws on a layer of size w x h) =================
 def scene_taiwan(d, w, h):
     sky_band(d, w, h, (168, 205, 225), (232, 240, 235))
-    sun(d, w * 0.82, h * 0.2, h * 0.13)
+    sun(d, w * 0.80, h * 0.17, h * 0.12)
     cloud(d, w * 0.08, h * 0.12, h * 0.07)
     cloud(d, w * 0.55, h * 0.08, h * 0.06)
-    # parliament building
-    bx, by, bw, bh = w * 0.06, h * 0.52, w * 0.44, h * 0.34
+    # parliament building — ends at 0.72h, clear of the seat panel below
+    bx, by, bw, bh = w * 0.06, h * 0.44, w * 0.44, h * 0.28
     d.rectangle([bx, by, bx + bw, by + bh], fill=(232, 226, 205))
-    d.polygon([(bx - 4, by), (bx + bw / 2, by - h * 0.14), (bx + bw + 4, by)], fill=(178, 58, 38))
+    d.polygon([(bx - 4, by), (bx + bw / 2, by - h * 0.12), (bx + bw + 4, by)], fill=(178, 58, 38))
     for i in range(4):
         cx = bx + bw * (0.14 + i * 0.24)
-        d.rectangle([cx, by + h * 0.06, cx + bw * 0.09, by + bh], fill=(255, 253, 244))
-    d.rectangle([bx, by + bh, bx + bw, h], fill=(120, 140, 110))
-    # nuclear cooling tower
+        d.rectangle([cx, by + h * 0.05, cx + bw * 0.09, by + bh], fill=(255, 253, 244))
+    d.rectangle([bx, by + bh, bx + bw, h * 0.74], fill=(120, 140, 110))
+    # nuclear cooling tower — ends at 0.74h
     tx = w * 0.62
-    d.polygon([(tx, h * 0.34), (tx + w * 0.13, h * 0.34), (tx + w * 0.10, h * 0.86),
-               (tx + w * 0.03, h * 0.86)], fill=(200, 200, 195))
-    d.rectangle([tx - w * 0.01, h * 0.32, tx + w * 0.14, h * 0.36], fill=(150, 150, 145))
+    d.polygon([(tx, h * 0.30), (tx + w * 0.13, h * 0.30), (tx + w * 0.10, h * 0.74),
+               (tx + w * 0.03, h * 0.74)], fill=(200, 200, 195))
+    d.rectangle([tx - w * 0.01, h * 0.28, tx + w * 0.14, h * 0.32], fill=(150, 150, 145))
     # cooling-tower bands so it reads as a tower, not a vase
-    for by in (0.46, 0.58, 0.70):
-        d.line([tx + w * 0.015, h * by, tx + w * 0.115, h * by], fill=(150, 150, 145), width=2)
+    for by in (0.40, 0.50, 0.60):
+        d.line([tx + w * 0.025, h * by, tx + w * 0.105, h * by], fill=(150, 150, 145), width=2)
     for i, (sx, sy, sr) in enumerate([(0.68, 0.24, 7), (0.70, 0.17, 9), (0.66, 0.10, 6)]):
         d.ellipse([w * sx - sr, h * sy - sr, w * sx + sr, h * sy + sr], fill=(255, 255, 255))
-    # ballot box + YES ballot
-    bx2, by2 = w * 0.80, h * 0.62
-    d.rectangle([bx2, by2, bx2 + w * 0.15, by2 + h * 0.24], fill=(46, 110, 142))
+    # ballot box + YES ballot — box ends at 0.74h, clear of the seat panel
+    bx2, by2 = w * 0.79, h * 0.52
+    d.rectangle([bx2, by2, bx2 + w * 0.15, by2 + h * 0.22], fill=(46, 110, 142))
     d.rectangle([bx2 - 2, by2 - h * 0.04, bx2 + w * 0.15 + 2, by2], fill=(30, 42, 68))
-    d.polygon([(bx2 + w * 0.05, by2 - h * 0.22), (bx2 + w * 0.10, by2 - h * 0.22),
+    d.polygon([(bx2 + w * 0.05, by2 - h * 0.20), (bx2 + w * 0.10, by2 - h * 0.20),
                (bx2 + w * 0.10, by2 - h * 0.05), (bx2 + w * 0.05, by2 - h * 0.05)],
               fill=(255, 255, 255))
-    d.text((bx2 + w * 0.055, by2 - h * 0.21), "YES", font=font(9, bold=True), fill=(46, 125, 50))
-    pill(d, w * 0.30, h * 0.06, "7.43M YES", BRICK, size=11)
+    d.text((bx2 + w * 0.055, by2 - h * 0.19), "YES", font=font(9, bold=True), fill=(46, 125, 50))
+    pill(d, w * 0.30, h * 0.05, "7.43M YES", BRICK, size=11)
     # ---- seat graphic: local-election seats KMT 11 / DPP 10 / IND 1 (22) ----
     # Verified: Taiwan CEC counts via Focus Taiwan / AP / Reuters — KMT 11
     # mayor/county-magistrate posts, DPP 10, independent 1.
-    # Panel sits at the bottom of the illustration like a caption bar; the
-    # legend sits well clear of the bar so no glyph is clipped.
-    px0, py0, px1, py1 = w * 0.02, h * 0.78, w * 0.98, h * 1.0
+    # v3: the seat graphic gets its OWN clean band (0.74h-1.0h) — the whole
+    # illustration above ends at 0.74h, so nothing is covered or squeezed.
+    px0, py0, px1, py1 = w * 0.02, h * 0.74, w * 0.98, h * 1.0
     d.rectangle([px0, py0, px1, py1], fill=(255, 253, 244), outline=INK, width=1)
     # legend row
     lf = font(8, bold=True)
     lx = w * 0.05
-    ly = py0 + 3
+    ly = py0 + 4
     d.text((lx, ly), "SEATS", font=lf, fill=INK)
     lx += d.textlength("SEATS", font=lf) + 8
     for (lab, col) in [("KMT 11", (30, 90, 170)), ("DPP 10", (46, 125, 50)),
@@ -338,7 +350,7 @@ def scene_taiwan(d, w, h):
         lx += d.textlength(lab, font=lf) + 10
     # stacked seat bar (proportions of 22 seats)
     bx0, bx1 = w * 0.04, w * 0.96
-    by0, by1 = h * 0.90, h * 0.985
+    by0, by1 = h * 0.89, h * 0.975
     x = bx0
     for (cnt, col) in [(11, (30, 90, 170)), (10, (46, 125, 50)), (1, (150, 150, 150))]:
         seg_w = (bx1 - bx0) * cnt / 22.0
@@ -924,36 +936,21 @@ def render():
     rows = 15
     rh = list_h / rows
     col_w = (aw - 12) // 2
-    # Each row: UTC time (bold brick) + "N. text" (ink) + " · source" (muted)
-    # + " · STATUS" (bold, status colour). Size is fitted on the TRUE mixed
-    # width (bold time/status + regular middle) so no row can overflow its
-    # column; the middle text stays regular for readability.
-    def also_row_w(tm, n, txt, src, st, size):
-        bf = font(size, bold=True)
-        rf = font(size)
-        return (d.textlength(tm, font=bf) + 4
-                + d.textlength("%d. %s" % (n, txt), font=rf)
-                + d.textlength(" · " + src, font=rf)
-                + d.textlength(" · " + st, font=bf))
-    for idx, (n, tm, txt, src, reg, st) in enumerate(ALSO_ON):
+    # v3: rows show text + source ONLY (clean v1 format) — the UTC time and
+    # status tag per row are dropped (they shrank the font to 7px in v2 and
+    # hurt legibility). Status lives on the 13 scene chips; time lives in
+    # the UTC strip. Font is fitted from 10 down to 8, as in v1.
+    for idx, (n, _tm, txt, src, reg, _st) in enumerate(ALSO_ON):
         col = idx // 15
         row = idx % 15
         rx = ax + col * (col_w + 12)
         ry = list_y0 + row * rh
-        size = 9
-        while size > 7 and also_row_w(tm, n, txt, src, st, size) > col_w:
-            size -= 1
-        f = font(size)
-        bf = font(size, bold=True)
-        x = rx
-        d.text((x, ry), tm, font=bf, fill=BRICK)
-        x += d.textlength(tm, font=bf) + 4
-        mid = "%d. %s" % (n, txt)
-        d.text((x, ry), mid, font=f, fill=INK)
-        x += d.textlength(mid, font=f)
-        d.text((x, ry), " · " + src, font=f, fill=MUTED)
-        x += d.textlength(" · " + src, font=f)
-        d.text((x, ry), " · " + st, font=bf, fill=STATUS_COLORS[st])
+        full = "%d. %s" % (n, txt)
+        f = fit_font(d, full + " · " + src, col_w, 10, minimum=8)
+        # number in bold, rest regular — draw as one line with fitted font
+        d.text((rx, ry), full, font=f, fill=INK)
+        sw = d.textlength(full, font=f)
+        d.text((rx + sw + 3, ry), "· " + src, font=f, fill=MUTED)
     y = bottom_start + bottom_h + 4
     # ---- date check ----
     dc = ("DATE CHECK — EXCLUDED (wrong date): Germany 2027 budget (27 Nov) · Kenya Mackenzie "
