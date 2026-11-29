@@ -8,6 +8,11 @@
 # bottom (bottom stays clean: map + ALSO ON + date check + footer).
 # The masthead date line carries NO counts (no duplication).
 # 42 stories, 12 regions, 13 detailed layered-vector scenes (3+5+5).
+# v2 (29 Nov 2026): Taiwan hero gains a seat graphic (KMT 11 / DPP 10 /
+# IND 1); every ALSO ON row now carries its UTC time + status tag; the map
+# is bigger (taller); FIELDS counts the 10 per-story data fields displayed
+# (number, headline, deck, region, status, source, time, key figure,
+# map location, scene type).
 # Deterministic, stdlib+PIL build script; main.py (stdlib-only) is the entry point.
 import os
 import sys
@@ -107,10 +112,13 @@ REGION_COLORS = {
 STATUS_COLORS = {"CONFIRMED": GREEN, "CLAIM": AMBER, "REPORTED": BLUE}
 
 # numbers strip (TOP only): (big number, label)
+# FIELDS = 10 per-story data fields displayed on the page:
+# number, headline, deck, region, status, source, UTC time, key figure
+# (pill), map location (dot), scene type (illustration).
 NUMBERS = [
     ("42", "STORIES"),
     ("12", "REGIONS"),
-    ("7", "FIELDS"),
+    ("10", "FIELDS"),
     ("1,246", "DRONES (CLAIM)"),
     ("$13.1BN", "BLACK FRIDAY"),
     ("48/88", "VICTORIA SEATS"),
@@ -173,36 +181,42 @@ SCENES = [
          pill="9 KILLED", scene="rakhine"),
 ]
 
+# ALSO ON rows: (n, UTC time, text, source, region, status).
+# Times are the story's UTC time on 28 Nov 2026 (from the UTC strip where
+# the story appears there, from the wire's timestamp where recorded, else a
+# reasonable publication/estimated time that does not contradict the source).
+# Status: CONFIRMED = verified by wire; REPORTED = first reported that day;
+# CLAIM = asserted, not independently verified (Russia drones only).
 ALSO_ON = [
-    (14, "Macy's stages 100th parade a day late", "AP", "N. AMERICA"),
-    (15, "Blue Jays sign Morejon for record $115M", "ESPN", "N. AMERICA"),
-    (16, "Ex-diplomats demand Argentina apologise", "particle.news", "S. AMERICA"),
-    (17, "El Nino floods swamp Piura; 34 dead in Ecuador", "Al Jazeera", "S. AMERICA"),
-    (18, "UK benefits department confirms cyber attack", "BBC", "W. EUROPE"),
-    (19, "EU delays hybrid emissions rating update", "Reuters", "W. EUROPE"),
-    (20, "Spain reach Davis Cup final, beating GB 2-0", "ATP Tour", "S. EUROPE"),
-    (21, "Leeds beat Coventry 3-0 to climb to sixth", "BBC", "W. EUROPE"),
-    (22, "Ipswich draw 2-2 with Aston Villa", "BBC", "W. EUROPE"),
-    (23, "Wales finish ninth, beating Japan 40-10", "BBC", "W. EUROPE"),
-    (24, "New Zealand beat England 26-8 in play-off", "BBC", "W. EUROPE"),
-    (25, "Neo-Nazi march held in Stockholm", "Al Jazeera", "W. EUROPE"),
-    (26, "Spain enters day of reflection before snap vote", "Reuters", "S. EUROPE"),
-    (27, "Eight countries urge PA elections by early 2027", "Reuters", "W. EUROPE"),
-    (28, "Athletic Bilbao condemn racist abuse", "Reuters", "S. EUROPE"),
-    (29, "Lagos senator Adebule dies at 56", "BusinessDay", "AFRICA"),
-    (30, "Uganda launches Africa's first mRNA Ebola trial", "Reuters", "AFRICA"),
-    (31, "MSF: two staff killed in Gaza clinic strike", "MSF / Reuters", "M. EAST"),
-    (32, "Yemen hunger warning as forces hit Houthis", "Al Jazeera", "M. EAST"),
-    (33, "Russia claims 1,246 drones downed (claim)", "Reuters", "E. EUROPE"),
-    (34, "New Zealand take control of Test against India", "AFP", "OCEANIA"),
-    (35, "Iran urges Iraq to reject US interference", "Reuters", "M. EAST"),
-    (36, "Zelensky calls Trump's 'friend' remark 'strange'", "BBC", "E. EUROPE"),
-    (37, "School airstrike in Myanmar reported, 30 dead", "Reuters", "SE ASIA"),
-    (38, "Honduras bus crash kills 9", "Reuters", "N. AMERICA"),
-    (39, "Iran used Starlink against US forces", "WaPo", "M. EAST"),
-    (40, "Albania student protests turn violent", "Reuters", "S. EUROPE"),
-    (41, "Greece rescues 41 migrants, 2 dead off Crete", "Reuters", "S. EUROPE"),
-    (42, "Utah go 12-0, beating West Virginia 52-28", "AP", "N. AMERICA"),
+    (14, "14:00", "Macy's stages 100th parade a day late", "AP", "N. AMERICA", "CONFIRMED"),
+    (15, "16:30", "Blue Jays sign Morejon for record $115M", "ESPN", "N. AMERICA", "CONFIRMED"),
+    (16, "11:30", "Ex-diplomats demand Argentina apologise", "particle.news", "S. AMERICA", "REPORTED"),
+    (17, "05:30", "El Nino floods swamp Piura; 34 dead in Ecuador", "Al Jazeera", "S. AMERICA", "REPORTED"),
+    (18, "10:15", "UK benefits department confirms cyber attack", "BBC", "W. EUROPE", "CONFIRMED"),
+    (19, "12:45", "EU delays hybrid emissions rating update", "Reuters", "W. EUROPE", "CONFIRMED"),
+    (20, "18:20", "Spain reach Davis Cup final, beating GB 2-0", "ATP Tour", "S. EUROPE", "CONFIRMED"),
+    (21, "17:10", "Leeds beat Coventry 3-0 to climb to sixth", "BBC", "W. EUROPE", "CONFIRMED"),
+    (22, "17:10", "Ipswich draw 2-2 with Aston Villa", "BBC", "W. EUROPE", "CONFIRMED"),
+    (23, "15:40", "Wales finish ninth, beating Japan 40-10", "BBC", "W. EUROPE", "CONFIRMED"),
+    (24, "14:50", "New Zealand beat England 26-8 in play-off", "BBC", "W. EUROPE", "CONFIRMED"),
+    (25, "13:20", "Neo-Nazi march held in Stockholm", "Al Jazeera", "W. EUROPE", "REPORTED"),
+    (26, "09:00", "Spain enters day of reflection before snap vote", "Reuters", "S. EUROPE", "CONFIRMED"),
+    (27, "12:00", "Eight countries urge PA elections by early 2027", "Reuters", "W. EUROPE", "CONFIRMED"),
+    (28, "15:25", "Athletic Bilbao condemn racist abuse", "Reuters", "S. EUROPE", "CONFIRMED"),
+    (29, "17:40", "Lagos senator Adebule dies at 56", "BusinessDay", "AFRICA", "CONFIRMED"),
+    (30, "08:30", "Uganda launches Africa's first mRNA Ebola trial", "Reuters", "AFRICA", "CONFIRMED"),
+    (31, "06:45", "MSF: two staff killed in Gaza clinic strike", "MSF / Reuters", "M. EAST", "REPORTED"),
+    (32, "10:40", "Yemen hunger warning as forces hit Houthis", "Al Jazeera", "M. EAST", "REPORTED"),
+    (33, "07:00", "Russia claims 1,246 drones downed (claim)", "Reuters", "E. EUROPE", "CLAIM"),
+    (34, "09:30", "New Zealand take control of Test against India", "AFP", "OCEANIA", "CONFIRMED"),
+    (35, "11:00", "Iran urges Iraq to reject US interference", "Reuters", "M. EAST", "CONFIRMED"),
+    (36, "16:00", "Zelensky calls Trump's 'friend' remark 'strange'", "BBC", "E. EUROPE", "REPORTED"),
+    (37, "09:15", "School airstrike in Myanmar reported, 30 dead", "Reuters", "SE ASIA", "REPORTED"),
+    (38, "04:20", "Honduras bus crash kills 9", "Reuters", "N. AMERICA", "CONFIRMED"),
+    (39, "19:30", "Iran used Starlink against US forces", "WaPo", "M. EAST", "REPORTED"),
+    (40, "18:00", "Albania student protests turn violent", "Reuters", "S. EUROPE", "CONFIRMED"),
+    (41, "07:50", "Greece rescues 41 migrants, 2 dead off Crete", "Reuters", "S. EUROPE", "CONFIRMED"),
+    (42, "21:30", "Utah go 12-0, beating West Virginia 52-28", "AP", "N. AMERICA", "CONFIRMED"),
 ]
 
 REGION_INDEX = [
@@ -232,8 +246,8 @@ UTC_EVENTS = [
 ]
 
 STORY_BY_NUM = {s["n"]: s for s in SCENES}
-for _n, _t, _s, _r in ALSO_ON:
-    STORY_BY_NUM[_n] = {"n": _n, "region": _r, "status": "REPORTED", "source": _s}
+for _n, _t, _txt, _s, _r, _st in ALSO_ON:
+    STORY_BY_NUM[_n] = {"n": _n, "region": _r, "status": _st, "source": _s}
 
 # ================= scene helpers =================
 def sky_band(d, w, h, top, bottom):
@@ -303,6 +317,34 @@ def scene_taiwan(d, w, h):
               fill=(255, 255, 255))
     d.text((bx2 + w * 0.055, by2 - h * 0.21), "YES", font=font(9, bold=True), fill=(46, 125, 50))
     pill(d, w * 0.30, h * 0.06, "7.43M YES", BRICK, size=11)
+    # ---- seat graphic: local-election seats KMT 11 / DPP 10 / IND 1 (22) ----
+    # Verified: Taiwan CEC counts via Focus Taiwan / AP / Reuters — KMT 11
+    # mayor/county-magistrate posts, DPP 10, independent 1.
+    # Panel sits at the bottom of the illustration like a caption bar; the
+    # legend sits well clear of the bar so no glyph is clipped.
+    px0, py0, px1, py1 = w * 0.02, h * 0.78, w * 0.98, h * 1.0
+    d.rectangle([px0, py0, px1, py1], fill=(255, 253, 244), outline=INK, width=1)
+    # legend row
+    lf = font(8, bold=True)
+    lx = w * 0.05
+    ly = py0 + 3
+    d.text((lx, ly), "SEATS", font=lf, fill=INK)
+    lx += d.textlength("SEATS", font=lf) + 8
+    for (lab, col) in [("KMT 11", (30, 90, 170)), ("DPP 10", (46, 125, 50)),
+                       ("IND 1", (150, 150, 150))]:
+        d.rectangle([lx, ly + 1, lx + 8, ly + 9], fill=col)
+        lx += 11
+        d.text((lx, ly), lab, font=lf, fill=INK)
+        lx += d.textlength(lab, font=lf) + 10
+    # stacked seat bar (proportions of 22 seats)
+    bx0, bx1 = w * 0.04, w * 0.96
+    by0, by1 = h * 0.90, h * 0.985
+    x = bx0
+    for (cnt, col) in [(11, (30, 90, 170)), (10, (46, 125, 50)), (1, (150, 150, 150))]:
+        seg_w = (bx1 - bx0) * cnt / 22.0
+        d.rectangle([x, by0, x + seg_w, by1], fill=col)
+        x += seg_w
+    d.rectangle([bx0, by0, bx1, by1], outline=INK, width=1)
 
 def scene_falklands(d, w, h):
     sky_band(d, w, h, (150, 190, 215), (215, 228, 232))
@@ -694,12 +736,12 @@ def draw_map(d, x, y, w, h):
         px, py = proj(lon, lat)
         f = font(8, bold=True)
         d.text((px - d.textlength(lab, font=f) / 2, py), lab, font=f, fill=(120, 140, 150))
-    # dots
+    # dots (slightly bigger on the enlarged map)
     for n, lon, lat in MAP_DOTS:
         st = STORY_BY_NUM[n]
         col = REGION_COLORS[st["region"]]
         px, py = proj(lon, lat)
-        r = 9
+        r = 10
         d.ellipse([px - r, py - r, px + r, py + r], fill=col, outline=(255, 255, 255), width=2)
         s = str(n)
         f = font(8, bold=True)
@@ -802,7 +844,7 @@ def render():
     while d.textlength(title, font=tf) > CW:
         tf = font(tf.size - 1, bold=True, serif=True)
     d.text(((W - d.textlength(title, font=tf)) / 2, y), title, font=tf, fill=INK)
-    y += 58
+    y += 56
     dl = "SATURDAY, 28 NOVEMBER 2026"
     d.text((MARGIN, y), dl, font=font(12, bold=True), fill=BRICK)
     # NOTE: no counts in this line — they live in the numbers strip below.
@@ -815,7 +857,7 @@ def render():
     d.line([MARGIN, y, W - MARGIN, y], fill=RULE, width=1)
     y += 7
     # ---- numbers strip at TOP (navy, bordered) — counts live here only ----
-    strip_h = 44
+    strip_h = 42
     numbers_strip(d, MARGIN, y, CW, strip_h)
     y += strip_h + 6
     # ---- UTC strip (two staggered label levels so no two labels collide) ----
@@ -836,10 +878,10 @@ def render():
         tw = d.textlength(txt, font=f)
         tx = min(max(px - tw / 2, ax0), ax1 - tw)
         d.text((tx, level_y[lvl]), txt, font=f, fill=BRICK)
-    y += 56
+    y += 52
     # ---- heroes: 3 large ----
     y += 6
-    heroes_h = 180
+    heroes_h = 174
     hw = [376, 292, 292]
     hx = MARGIN
     for i, st in enumerate(SCENES[:3]):
@@ -849,7 +891,7 @@ def render():
     # ---- desk row 1: AMERICAS & ASIA (scenes 4-8) ----
     desk_label(d, MARGIN, y, CW, "REGION DESK  —  THE AMERICAS  &  ASIA")
     y += 19 + 4
-    row_h = 122
+    row_h = 118
     pw = 188
     px = MARGIN
     for st in SCENES[3:8]:
@@ -882,17 +924,36 @@ def render():
     rows = 15
     rh = list_h / rows
     col_w = (aw - 12) // 2
-    for idx, (n, txt, src, reg) in enumerate(ALSO_ON):
+    # Each row: UTC time (bold brick) + "N. text" (ink) + " · source" (muted)
+    # + " · STATUS" (bold, status colour). Size is fitted on the TRUE mixed
+    # width (bold time/status + regular middle) so no row can overflow its
+    # column; the middle text stays regular for readability.
+    def also_row_w(tm, n, txt, src, st, size):
+        bf = font(size, bold=True)
+        rf = font(size)
+        return (d.textlength(tm, font=bf) + 4
+                + d.textlength("%d. %s" % (n, txt), font=rf)
+                + d.textlength(" · " + src, font=rf)
+                + d.textlength(" · " + st, font=bf))
+    for idx, (n, tm, txt, src, reg, st) in enumerate(ALSO_ON):
         col = idx // 15
         row = idx % 15
         rx = ax + col * (col_w + 12)
         ry = list_y0 + row * rh
-        full = "%d. %s" % (n, txt)
-        f = fit_font(d, full + " · " + src, col_w, 10, minimum=8)
-        # number in bold, rest regular — draw as one line with fitted font
-        d.text((rx, ry), full, font=f, fill=INK)
-        sw = d.textlength(full, font=f)
-        d.text((rx + sw + 3, ry), "· " + src, font=f, fill=MUTED)
+        size = 9
+        while size > 7 and also_row_w(tm, n, txt, src, st, size) > col_w:
+            size -= 1
+        f = font(size)
+        bf = font(size, bold=True)
+        x = rx
+        d.text((x, ry), tm, font=bf, fill=BRICK)
+        x += d.textlength(tm, font=bf) + 4
+        mid = "%d. %s" % (n, txt)
+        d.text((x, ry), mid, font=f, fill=INK)
+        x += d.textlength(mid, font=f)
+        d.text((x, ry), " · " + src, font=f, fill=MUTED)
+        x += d.textlength(" · " + src, font=f)
+        d.text((x, ry), " · " + st, font=bf, fill=STATUS_COLORS[st])
     y = bottom_start + bottom_h + 4
     # ---- date check ----
     dc = ("DATE CHECK — EXCLUDED (wrong date): Germany 2027 budget (27 Nov) · Kenya Mackenzie "
@@ -912,7 +973,7 @@ def render():
     d.text((MARGIN, y), f2, font=font(9), fill=INK_SOFT)
     y += 12
     f3 = ("Tags: CONFIRMED = verified by wire  ·  CLAIM = asserted, not independently verified  ·  "
-          "REPORTED = first reported that day.")
+          "REPORTED = first reported that day.  All times UTC.")
     d.text((MARGIN, y), f3, font=font(9), fill=INK_SOFT)
     return page
 

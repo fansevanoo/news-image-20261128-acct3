@@ -5,12 +5,13 @@ Stdlib only. Regenerates entry.png with build.py when Pillow is available;
 otherwise falls back to copying the entry.png shipped in this repo, so the
 program always produces a valid image and exits 0.
 
-Revision v3 (29 Nov 2026): the numbers strip is BACK — but at the TOP
-(below the masthead date line, navy with a clean gold border), NOT at the
-bottom. The masthead date line no longer carries the counts (no
-duplication). Bottom stays clean: map + ALSO ON + date check + footer.
-Verified v3 entry: 196,359 bytes,
-sha256 aeddd36e1046ce7d5e28eb77329777d5330ffd23d53e09be75a3067100d3afd4
+Revision v4 (29 Nov 2026): v2 of the acct3 entry — Taiwan hero gains a
+seat graphic (KMT 11 / DPP 10 / IND 1, CEC counts); every ALSO ON row now
+carries its UTC time + status tag (CONFIRMED/REPORTED/CLAIM); the map is
+bigger (taller, 15 dots); FIELDS counts the 10 per-story data fields
+displayed. Numbers strip stays at the TOP; bottom stays clean.
+Verified v2 entry: 209,581 bytes,
+sha256 822a022758b755bd46bd3fdfb510cd3c9d49cbcc5cd23df2afd84823cd28a181
 (deterministic across build.py 3x and both main.py paths).
 """
 import os
