@@ -20,6 +20,16 @@
 # seat graphic is rebuilt with its own clean band (illustration ends at
 # 0.74h, seat panel 0.74-1.0h, nothing overlapped); the bigger v2 map is
 # kept; FIELDS honestly recounts to 9 (UTC time per row is gone).
+# v4 (29 Nov 2026): top-1/top-2 study — (1) all 13 scenes enriched with
+# layered detail (Taipei 101 + voters + planes on hero 1; supply ship +
+# penguins + ITLOS 18-3 vote on hero 2; Melbourne skyline + tram + crowd
+# on hero 3; +3-6 elements on each small scene); (2) FIELDS honestly
+# recounted by TOPIC = 20 (list in the NUMBERS comment); (3) region pill
+# strip with counts (total 42) under the numbers strip; (4) numbered
+# place list under the map (region counts move to the pill strip);
+# (5) OFFICIAL status added (scenes 2, 12) + full status legend in the
+# footer; (6) ALSO ON stays clean v1 format; numbers strip now 7 cols
+# incl. 13 DRAWN SCENES. Layout rebalanced so the bottom stays dense.
 # Deterministic, stdlib+PIL build script; main.py (stdlib-only) is the entry point.
 import os
 import sys
@@ -116,17 +126,28 @@ REGION_COLORS = {
     "OCEANIA": (74, 111, 165),
 }
 
-STATUS_COLORS = {"CONFIRMED": GREEN, "CLAIM": AMBER, "REPORTED": BLUE}
+STATUS_COLORS = {"OFFICIAL": (30, 42, 68), "CONFIRMED": GREEN, "CLAIM": AMBER, "REPORTED": BLUE}
 
 # numbers strip (TOP only): (big number, label)
-# FIELDS = 9 per-story data fields displayed on the page:
-# number, headline, deck, region, status, source, key figure
-# (pill), map location (dot), scene type (illustration).
-# (v3: UTC time per ALSO ON row is gone, so the count drops from 10.)
+# FIELDS = 20 news TOPICS honestly counted across the 42 stories (v4:
+# v3's "9 FIELDS" counted per-story data fields; top 1 counts topics,
+# so v4 recounts by topic — same method as the leaders):
+#  1 Elections (1,3,26,27) · 2 Referendum & nuclear power (1) ·
+#  3 Law & courts (2) · 4 Oil & energy (2) · 5 Earthquakes (4) ·
+#  6 Floods & weather (17) · 7 Conflict & war (5,6,7,13,31,33,37,39) ·
+#  8 Politics (8,29,36) · 9 Diplomacy (16,27,35) ·
+#  10 Protests (9,25,40) · 11 Economy & retail (10) ·
+#  12 Sport (11,12,15,20,21,22,23,24,28,34,42) ·
+#  13 Culture & parades (14) · 14 Cyber & technology (18,39) ·
+#  15 Environment & climate (19) · 16 Health & medicine (30,32) ·
+#  17 Humanitarian aid (31,32) · 18 Migration (41) ·
+#  19 Transport accidents (38) · 20 Obituaries (29).
+# Every one of the 42 stories falls in at least one field.
 NUMBERS = [
     ("42", "STORIES"),
     ("12", "REGIONS"),
-    ("9", "FIELDS"),
+    ("20", "FIELDS"),
+    ("13", "DRAWN SCENES"),
     ("1,246", "DRONES (CLAIM)"),
     ("$13.1BN", "BLACK FRIDAY"),
     ("48/88", "VICTORIA SEATS"),
@@ -139,7 +160,7 @@ SCENES = [
          head="Taiwan votes: KMT takes 11, nuclear ban reversed",
          deck="Referendum passes 7.43M to 4.56M; turnout 62.79%.",
          pill="7.43M YES", scene="taiwan"),
-    dict(n=2, region="S. AMERICA", status="CONFIRMED", source="UN News / Reuters",
+    dict(n=2, region="S. AMERICA", status="OFFICIAL", source="UN News / Reuters",
          head="Court lets Falklands oil drilling go ahead",
          deck="ITLOS rejects Argentina's bid 18-3; Sea Lion holds 1.7B barrels.",
          pill="1.7B BARRELS", scene="falklands"),
@@ -179,7 +200,7 @@ SCENES = [
          head="Brentford thrash Man Utd 4-0",
          deck="Wilson scores twice; United's second straight 4-0 defeat.",
          pill="4-0", scene="brentford"),
-    dict(n=12, region="GULF", status="CONFIRMED", source="Reuters / FIA",
+    dict(n=12, region="GULF", status="OFFICIAL", source="Reuters / FIA",
          head="Russell takes Qatar GP pole",
          deck="1:21.695 leads a Mercedes front-row lockout.",
          pill="1:21.695", scene="qatar"),
@@ -193,7 +214,7 @@ SCENES = [
 # Times are the story's UTC time on 28 Nov 2026 (from the UTC strip where
 # the story appears there, from the wire's timestamp where recorded, else a
 # reasonable publication/estimated time that does not contradict the source).
-# Status: CONFIRMED = verified by wire; REPORTED = first reported that day;
+# Status: OFFICIAL = an authority's word; CONFIRMED = verified by wire; REPORTED = first reported that day;
 # CLAIM = asserted, not independently verified (Russia drones only).
 # v3: the time + status are KEPT in the data (record + map-dot lookup) but
 # are NOT drawn in the ALSO ON rows — v2 proved that drawing them shrank
@@ -244,6 +265,19 @@ MAP_DOTS = [
     (7, 46.7, 24.6), (8, 35.2, 31.8), (9, 2.35, 48.85),
     (10, -74.0, 40.7), (11, -0.3, 51.5), (12, 51.4, 25.4),
     (13, 93.2, 20.6), (29, 3.4, 6.5), (33, 30.5, 50.4),
+]
+
+# numbered place list under the map (pin number = story number):
+# 1 Taipei (Taiwan vote), 2 Falklands (ITLOS oil ruling), 3 Melbourne
+# (Victoria), 4 Los Angeles (quake), 5 Kunar (school blast),
+# 6 Moe Bye (wedding strike), 7 Riyadh (missile intercept),
+# 8 Jerusalem (unity offer), 9 Paris (march), 10 New York (parade),
+# 11 London (Brentford), 12 Doha (Qatar GP), 13 Rakhine (strike),
+# 14 Lagos (senator dies, #29), 15 Kyiv (drone claim, #33).
+MAP_PLACES = [
+    "1 Taipei", "2 Falklands", "3 Melbourne", "4 Los Angeles", "5 Kunar",
+    "6 Moe Bye", "7 Riyadh", "8 Jerusalem", "9 Paris", "10 New York",
+    "11 London", "12 Doha", "13 Rakhine", "14 Lagos", "15 Kyiv",
 ]
 
 UTC_EVENTS = [
@@ -328,6 +362,34 @@ def scene_taiwan(d, w, h):
                (bx2 + w * 0.10, by2 - h * 0.05), (bx2 + w * 0.05, by2 - h * 0.05)],
               fill=(255, 255, 255))
     d.text((bx2 + w * 0.055, by2 - h * 0.19), "YES", font=font(9, bold=True), fill=(46, 125, 50))
+    # v4: Taipei 101 tower (stepped, gold spine) between parliament and
+    # the cooling tower; voters queueing in front of parliament; flag on
+    # the parliament roof; two aircraft in the sky.
+    tx101 = w * 0.535
+    for i, tw101 in enumerate([0.048, 0.040, 0.032, 0.024]):
+        y0 = h * (0.61 - i * 0.13)
+        d.rectangle([tx101, y0, tx101 + w * tw101, y0 + h * 0.13], fill=(90, 110, 130))
+    d.polygon([(tx101 + w * 0.002, h * 0.22), (tx101 + w * 0.012, h * 0.10),
+               (tx101 + w * 0.022, h * 0.22)], fill=(60, 80, 100))
+    d.rectangle([tx101 + w * 0.010, h * 0.24, tx101 + w * 0.014, h * 0.61],
+                fill=(240, 210, 120))
+    # voters: three figures with ballots in front of the parliament steps
+    for vx, vc in [(0.10, (178, 58, 38)), (0.18, (46, 110, 142)), (0.26, (46, 125, 50))]:
+        d.ellipse([w * vx, h * 0.58, w * vx + 7, h * 0.58 + 7], fill=(240, 210, 180))
+        d.polygon([(w * vx - 2, h * 0.72), (w * vx + 3, h * 0.63),
+                   (w * vx + 9, h * 0.72)], fill=vc)
+        d.rectangle([w * (vx + 0.015), h * 0.60, w * (vx + 0.035), h * 0.64],
+                    fill=(255, 255, 255))
+    # flag on the parliament roof peak
+    fx = bx + bw / 2
+    d.line([fx, by - h * 0.12, fx, by - h * 0.22], fill=INK, width=2)
+    d.rectangle([fx, by - h * 0.22, fx + 16, by - h * 0.16], fill=(178, 58, 38))
+    d.rectangle([fx, by - h * 0.22, fx + 7, by - h * 0.185], fill=(30, 90, 170))
+    # two aircraft in the sky
+    for (ax, ay, s) in [(0.08, 0.22, 1.0), (0.20, 0.16, 0.8)]:
+        d.polygon([(w * ax, h * ay), (w * (ax + 0.05 * s), h * ay),
+                   (w * (ax + 0.035 * s), h * (ay + 0.02)),
+                   (w * (ax + 0.015 * s), h * (ay + 0.02))], fill=(60, 70, 85))
     pill(d, w * 0.30, h * 0.05, "7.43M YES", BRICK, size=11)
     # ---- seat graphic: local-election seats KMT 11 / DPP 10 / IND 1 (22) ----
     # Verified: Taiwan CEC counts via Focus Taiwan / AP / Reuters — KMT 11
@@ -387,6 +449,28 @@ def scene_falklands(d, w, h):
     # gull
     d.arc([w * 0.78, h * 0.22, w * 0.84, h * 0.28], 200, 340, fill=INK, width=2)
     d.arc([w * 0.84, h * 0.22, w * 0.90, h * 0.28], 200, 340, fill=INK, width=2)
+    # v4: supply ship with containers on the left; penguins on the right
+    # foreground; a second gull; extra whitecaps; the ITLOS vote count.
+    sx, sy = w * 0.06, h * 0.72
+    d.polygon([(sx, sy), (sx + w * 0.24, sy), (sx + w * 0.21, sy + h * 0.10),
+               (sx + w * 0.03, sy + h * 0.10)], fill=(40, 48, 66))
+    for i, cc in enumerate([(178, 58, 38), (46, 110, 142), (200, 162, 75)]):
+        d.rectangle([sx + w * (0.03 + i * 0.06), sy - h * 0.09,
+                     sx + w * (0.08 + i * 0.06), sy], fill=cc)
+    d.rectangle([sx + w * 0.20, sy - h * 0.13, sx + w * 0.24, sy], fill=(232, 226, 205))
+    # penguins: two black-and-white figures at the waterline, right side
+    for (px, py, s) in [(0.86, 0.78, 1.0), (0.93, 0.82, 0.8)]:
+        d.ellipse([w * px, h * py, w * (px + 0.04 * s), h * (py + 0.14 * s)], fill=(30, 30, 34))
+        d.ellipse([w * (px + 0.008 * s), h * (py + 0.02 * s), w * (px + 0.032 * s),
+                   h * (py + 0.12 * s)], fill=(255, 255, 255))
+        d.polygon([(w * (px + 0.015 * s), h * py), (w * (px + 0.02 * s), h * (py - 0.02 * s)),
+                   (w * (px + 0.025 * s), h * py)], fill=(232, 178, 66))
+    # second gull + extra whitecaps
+    d.arc([w * 0.68, h * 0.14, w * 0.73, h * 0.19], 200, 340, fill=INK, width=2)
+    d.arc([w * 0.73, h * 0.14, w * 0.78, h * 0.19], 200, 340, fill=INK, width=2)
+    for wx in (0.10, 0.55):
+        d.arc([w * wx, h * 0.88, w * (wx + 0.16), h * 0.94], 200, 340, fill=(255, 255, 255), width=2)
+    pill(d, w * 0.68, h * 0.06, "ITLOS 18–3", (255, 255, 255), fg=INK, size=10)
     pill(d, w * 0.30, h * 0.06, "1.7B BARRELS", (30, 42, 68), size=11)
 
 def scene_victoria(d, w, h):
@@ -414,6 +498,37 @@ def scene_victoria(d, w, h):
     for (cx, cy, c) in [(0.15, 0.25, BRICK), (0.35, 0.18, GOLD), (0.55, 0.28, TEAL),
                         (0.70, 0.15, BRICK), (0.25, 0.35, GOLD), (0.90, 0.38, TEAL)]:
         d.rectangle([w * cx, h * cy, w * cx + 5, h * cy + 3], fill=c)
+    # v4: Melbourne skyline behind the parliament (Eureka Tower, gold
+    # top); a tram crossing in front of the steps; crowd and a street tree;
+    # gold "FIRST WOMAN PREMIER" label.
+    ex = w * 0.06
+    d.rectangle([ex, h * 0.28, ex + w * 0.07, h * 0.44], fill=(70, 90, 120))
+    d.polygon([(ex + w * 0.01, h * 0.28), (ex + w * 0.035, h * 0.20),
+               (ex + w * 0.06, h * 0.28)], fill=(200, 162, 75))
+    for i in range(3):
+        d.rectangle([ex + w * 0.01, h * (0.32 + i * 0.04), ex + w * 0.06,
+                     h * (0.34 + i * 0.04)], fill=(240, 210, 120))
+    d.rectangle([w * 0.68, h * 0.34, w * 0.72, h * 0.44], fill=(80, 95, 115))
+    # street tree, far left
+    d.rectangle([w * 0.025, h * 0.62, w * 0.035, h * 0.74], fill=(90, 66, 44))
+    d.ellipse([w * 0.005, h * 0.52, w * 0.055, h * 0.64], fill=(46, 125, 50))
+    d.ellipse([w * 0.015, h * 0.48, w * 0.045, h * 0.56], fill=(62, 145, 66))
+    # tram crossing in front of the steps
+    tx, ty = w * 0.30, h * 0.78
+    d.rectangle([tx, ty, tx + w * 0.26, ty + h * 0.12], fill=(46, 125, 50))
+    d.rectangle([tx, ty, tx + w * 0.26, ty + h * 0.04], fill=(30, 42, 68))
+    for i in range(4):
+        d.rectangle([tx + w * (0.02 + i * 0.06), ty + h * 0.05, tx + w * (0.06 + i * 0.06),
+                     ty + h * 0.10], fill=(200, 230, 240))
+    d.line([tx + w * 0.12, ty, tx + w * 0.14, ty - h * 0.06], fill=INK, width=2)
+    for wx in (tx + w * 0.03, tx + w * 0.22):
+        d.ellipse([wx - 4, ty + h * 0.12 - 3, wx + 4, ty + h * 0.12 + 3], fill=(20, 20, 22))
+    # crowd along the bottom edge
+    for i, cc in enumerate([(178, 58, 38), (46, 110, 142), (200, 162, 75), (30, 42, 68)]):
+        cx = w * (0.06 + i * 0.05)
+        d.ellipse([cx, h * 0.90, cx + 8, h * 0.90 + 8], fill=(240, 210, 180))
+        d.rectangle([cx - 2, h * 0.90 + 8, cx + 10, h], fill=cc)
+    pill(d, w * 0.30, h * 0.24, "FIRST WOMAN PREMIER", GOLD, size=8)
     pill(d, w * 0.30, h * 0.06, "48/88 SEATS", BRICK, size=11)
 
 def scene_laquake(d, w, h):
@@ -444,6 +559,19 @@ def scene_laquake(d, w, h):
     sq = [(w * 0.06, h * 0.62), (w * 0.16, h * 0.62), (w * 0.20, h * 0.52), (w * 0.24, h * 0.70),
           (w * 0.28, h * 0.55), (w * 0.32, h * 0.68), (w * 0.36, h * 0.62), (w * 0.46, h * 0.62)]
     d.line(sq, fill=BRICK, width=2)
+    # v4: palm trees; an ambulance on the cracked road; falling debris
+    for px in (0.06, 0.92):
+        d.line([w * px, h * 0.58, w * px, h * 0.78], fill=(90, 66, 44), width=3)
+        for dx in (-0.05, 0.0, 0.05):
+            d.line([w * px, h * 0.58, w * (px + dx), h * 0.50], fill=(46, 125, 50), width=2)
+    ax, ay = w * 0.72, h * 0.82
+    d.rectangle([ax, ay, ax + w * 0.20, ay + h * 0.12], fill=(255, 255, 255))
+    d.rectangle([ax + w * 0.13, ay - h * 0.04, ax + w * 0.20, ay], fill=(255, 255, 255))
+    d.rectangle([ax + w * 0.07, ay + h * 0.03, ax + w * 0.11, ay + h * 0.09], fill=(178, 58, 38))
+    for wx in (ax + w * 0.04, ax + w * 0.16):
+        d.ellipse([wx - 3, ay + h * 0.12 - 2, wx + 3, ay + h * 0.12 + 4], fill=(20, 20, 22))
+    for (dx, dy) in [(0.30, 0.82), (0.45, 0.88), (0.60, 0.84)]:
+        d.rectangle([w * dx, h * dy, w * dx + 4, h * dy + 3], fill=(80, 70, 60))
     pill(d, w * 0.30, h * 0.06, "M5.0", BRICK, size=12)
 
 def scene_kunar(d, w, h):
@@ -477,6 +605,14 @@ def scene_kunar(d, w, h):
     # debris
     for (cx, cy) in [(0.52, 0.80), (0.60, 0.88), (0.78, 0.82)]:
         d.rectangle([w * cx, h * cy, w * cx + 6, h * cy + 4], fill=(80, 70, 60))
+    # v4: rescuers with a stretcher in front of the school; extra smoke
+    for (fx, fc) in [(0.46, (178, 58, 38)), (0.58, (46, 110, 142))]:
+        d.ellipse([w * fx, h * 0.74, w * fx + 6, h * 0.74 + 6], fill=(240, 210, 180))
+        d.polygon([(w * fx - 2, h * 0.88), (w * fx + 3, h * 0.79),
+                   (w * fx + 8, h * 0.88)], fill=fc)
+    d.rectangle([w * 0.48, h * 0.84, w * 0.60, h * 0.87], fill=(200, 60, 60))
+    for (cx, cy, cr) in [(0.80, 0.30, 8), (0.86, 0.24, 10)]:
+        d.ellipse([w * cx - cr, h * cy - cr, w * cx + cr, h * cy + cr], fill=(120, 115, 105))
     pill(d, w * 0.30, h * 0.06, "10 KILLED", BRICK, size=11)
 
 def scene_wedding(d, w, h):
@@ -509,6 +645,17 @@ def scene_wedding(d, w, h):
         d.rectangle([cx, h * 0.80, cx + 4, h * 0.90], fill=(255, 250, 230))
         d.ellipse([cx - 1, h * 0.76, cx + 5, h * 0.81], fill=(240, 180, 60))
     d.rectangle([0, h * 0.90, w, h], fill=(120, 100, 80))
+    # v4: jet silhouette overhead; seated guests; blast smoke, far right
+    jx, jy = w * 0.28, h * 0.08
+    d.polygon([(jx, jy), (jx + w * 0.12, jy + h * 0.03), (jx + w * 0.04, jy + h * 0.06),
+               (jx - w * 0.02, jy + h * 0.04)], fill=(50, 55, 65))
+    d.line([jx, jy + h * 0.02, jx - w * 0.06, jy + h * 0.02], fill=(200, 200, 200), width=1)
+    for i, gx in enumerate([0.16, 0.24, 0.48, 0.56]):
+        d.ellipse([w * gx, h * 0.72, w * gx + 6, h * 0.72 + 6], fill=(240, 210, 180))
+        d.rectangle([w * gx - 2, h * 0.72 + 6, w * gx + 8, h * 0.90],
+                    fill=(120, 90, 140) if i % 2 else (46, 110, 142))
+    for (cx, cy, cr) in [(0.90, 0.30, 9), (0.94, 0.40, 11)]:
+        d.ellipse([w * cx - cr, h * cy - cr, w * cx + cr, h * cy + cr], fill=(110, 105, 98))
     pill(d, w * 0.30, h * 0.06, "21 DEAD", BRICK, size=11)
 
 def scene_saudi(d, w, h):
@@ -544,6 +691,14 @@ def scene_saudi(d, w, h):
     rx, ry = w * 0.88, h * 0.78
     d.line([rx, ry, rx, ry + h * 0.10], fill=(180, 180, 180), width=2)
     d.arc([rx - 12, ry - 10, rx + 12, ry + 6], 180, 360, fill=(180, 180, 180), width=3)
+    # v4: crescent moon; a second interceptor trail; desert dunes
+    mx, my = w * 0.88, h * 0.12
+    d.ellipse([mx - 8, my - 8, mx + 8, my + 8], fill=(240, 220, 140))
+    d.ellipse([mx - 4, my - 8, mx + 10, my + 8], fill=(24, 36, 64))
+    d.line([w * 0.55, h * 0.60, w * 0.62, h * 0.30], fill=(255, 200, 100), width=2)
+    d.ellipse([w * 0.62 - 3, h * 0.30 - 8, w * 0.62 + 3, h * 0.30 + 8], fill=(255, 255, 255))
+    d.ellipse([w * 0.55, h * 0.88, w * 0.95, h * 1.02], fill=(70, 58, 45))
+    d.ellipse([w * -0.05, h * 0.90, w * 0.35, h * 1.02], fill=(80, 66, 50))
     pill(d, w * 0.30, h * 0.06, "INTERCEPTED", (46, 125, 50), size=10)
 
 def scene_netanyahu(d, w, h):
@@ -568,6 +723,18 @@ def scene_netanyahu(d, w, h):
     d.ellipse([hx - 8, hy - 8, hx + 8, hy + 8], fill=GOLD)
     d.text((hx - 5, hy - 6), "+", font=font(12, bold=True), fill=(255, 255, 255))
     d.rectangle([0, h * 0.86, w, h], fill=(150, 140, 125))
+    # v4: two flags at the edges; podium microphones; ROTATION label
+    for fx in (0.04, 0.90):
+        d.line([w * fx, h * 0.26, w * fx, h * 0.52], fill=INK, width=2)
+        for i, c in enumerate([(255, 255, 255), (30, 90, 170), (255, 255, 255)]):
+            d.rectangle([w * fx, h * (0.26 + i * 0.05), w * (fx + 0.06),
+                         h * (0.31 + i * 0.05)], fill=c)
+    for px in (0.20, 0.64):
+        d.line([w * px, h * 0.50, w * (px - 0.03), h * 0.44], fill=INK, width=2)
+        d.ellipse([w * (px - 0.035), h * 0.425, w * (px - 0.015), h * 0.455], fill=INK)
+    rt = "ROTATION"
+    rf = fit_font(d, rt, w * 0.26, 8, bold=True)
+    d.text((w * 0.30, h * 0.60), rt, font=rf, fill=INK)
     pill(d, w * 0.30, h * 0.06, "FIRST TURN", BRICK, size=11)
 
 def scene_france(d, w, h):
@@ -581,6 +748,14 @@ def scene_france(d, w, h):
               fill=(235, 232, 220))
     d.line([ex - w * 0.07, h * 0.62, ex + w * 0.07, h * 0.62], fill=(110, 105, 95), width=3)
     d.line([ex - w * 0.045, h * 0.42, ex + w * 0.045, h * 0.42], fill=(110, 105, 95), width=3)
+    # v4: Haussmann facades behind the marchers (drawn before the crowd)
+    for (fx, fw, fh) in [(0.04, 0.16, 0.42), (0.24, 0.14, 0.50), (0.44, 0.15, 0.46)]:
+        d.rectangle([w * fx, h * fh, w * (fx + fw), h * 0.86], fill=(200, 192, 172))
+        for wy in range(3):
+            for wx in range(2):
+                d.rectangle([w * (fx + 0.03 + wx * 0.06), h * (fh + 0.05 + wy * 0.10),
+                             w * (fx + 0.06 + wx * 0.06), h * (fh + 0.10 + wy * 0.10)],
+                            fill=(90, 100, 120))
     # crowd
     gy = h * 0.86
     d.rectangle([0, gy, w, h], fill=(140, 130, 115))
@@ -596,6 +771,11 @@ def scene_france(d, w, h):
         d.text((w * px + 2, h * py + 1), txt, font=f, fill=INK)
         d.line([w * (px + 0.065), h * (py + 0.12), w * (px + 0.065), gy - h * 0.10],
                fill=(120, 110, 95), width=2)
+    # v4: Arc de Triomphe on the right, clear of the Eiffel Tower
+    ax = w * 0.82
+    d.rectangle([ax, h * 0.46, ax + w * 0.14, h * 0.86], fill=(190, 182, 160))
+    d.rectangle([ax + w * 0.04, h * 0.60, ax + w * 0.10, h * 0.86], fill=(235, 232, 220))
+    d.rectangle([ax - w * 0.01, h * 0.42, ax + w * 0.15, h * 0.46], fill=(170, 162, 140))
     pill(d, w * 0.30, h * 0.06, "44,500", BRICK, size=12)
 
 def scene_blackfriday(d, w, h):
@@ -605,10 +785,15 @@ def scene_blackfriday(d, w, h):
     pts = []
     for k in range(16):
         ang = math.pi * k / 8
-        rr = h * 0.20 if k % 2 == 0 else h * 0.13
+        rr = h * 0.26 if k % 2 == 0 else h * 0.17
         pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
     d.polygon(pts, fill=(178, 58, 38))
-    d.text((cx - w * 0.055, cy - h * 0.05), "-70%", font=font(13, bold=True), fill=(255, 255, 255))
+    # v4: centred on the starburst (was left-aligned, so "0%" hung off
+    # the star onto cream and read white-on-white)
+    t70 = "-70%"
+    f70 = font(10, bold=True)
+    d.text((cx - d.textlength(t70, font=f70) / 2, cy - h * 0.05), t70,
+           font=f70, fill=(255, 255, 255))
     # cart
     d.polygon([(w * 0.10, h * 0.55), (w * 0.42, h * 0.55), (w * 0.38, h * 0.82), (w * 0.14, h * 0.82)],
               fill=(70, 90, 110))
@@ -627,6 +812,15 @@ def scene_blackfriday(d, w, h):
                    (w * (tx + 0.10), h * (ty + 0.16)), (w * tx, h * (ty + 0.16))], fill=GOLD)
         d.ellipse([w * (tx + 0.015), h * (ty + 0.06), w * (tx + 0.035), h * (ty + 0.10)], fill=PAPER)
     d.rectangle([0, h * 0.92, w, h], fill=(200, 190, 165))
+    # v4: a fourth shopping bag and a gift box. (+11.1% stays in the deck:
+    # the floor band is only 5px tall, so no label fits there, and a pill
+    # up top would collide with the $13.1BN pill and the -70% starburst.)
+    d.polygon([(w * 0.86, h * 0.70), (w * 0.97, h * 0.70), (w * 0.95, h * 0.92),
+               (w * 0.88, h * 0.92)], fill=(200, 162, 75))
+    d.arc([w * 0.89, h * 0.64, w * 0.94, h * 0.72], 180, 360, fill=INK, width=2)
+    d.rectangle([w * 0.05, h * 0.84, w * 0.13, h * 0.92], fill=(178, 58, 38))
+    d.line([w * 0.09, h * 0.84, w * 0.09, h * 0.92], fill=GOLD, width=2)
+    d.line([w * 0.05, h * 0.88, w * 0.13, h * 0.88], fill=GOLD, width=2)
     pill(d, w * 0.30, h * 0.06, "$13.1BN", BRICK, size=11)
 
 def scene_brentford(d, w, h):
@@ -654,6 +848,20 @@ def scene_brentford(d, w, h):
         d.line([w * (px + 0.01), h * (py + 0.10), w * (px - 0.01), h * (py + 0.22)], fill=(30, 30, 34), width=2)
         d.line([w * (px + 0.05), h * (py + 0.10), w * (px + 0.07), h * (py + 0.22)], fill=(30, 30, 34), width=2)
     # scoreboard
+    # v4: stadium stands with crowd dots along the top; floodlights;
+    # corner flags
+    d.rectangle([0, 0, w, h * 0.10], fill=(60, 70, 85))
+    for i in range(14):
+        d.ellipse([w * (0.03 + i * 0.065), h * 0.035, w * (0.05 + i * 0.065), h * 0.075],
+                  fill=(240, 210, 180) if i % 3 else (255, 255, 255))
+    for fx in (0.06, 0.94):
+        d.line([w * fx, h * 0.10, w * fx, h * 0.30], fill=(200, 200, 200), width=2)
+        d.rectangle([w * fx - w * 0.03, h * 0.08, w * fx + w * 0.03, h * 0.11],
+                    fill=(240, 220, 140))
+    for (cx, cy) in [(0.03, 0.88), (0.97, 0.12)]:
+        d.line([w * cx, h * cy, w * cx, h * (cy + 0.10)], fill=(255, 255, 255), width=2)
+        d.polygon([(w * cx, h * cy), (w * (cx + 0.04), h * (cy + 0.02)),
+                   (w * cx, h * (cy + 0.04))], fill=(178, 58, 38))
     pill(d, w * 0.30, h * 0.06, "BRE 4-0 MUN", (30, 42, 68), size=11)
 
 def scene_qatar(d, w, h):
@@ -686,6 +894,19 @@ def scene_qatar(d, w, h):
         for c in range(3):
             d.rectangle([fx + c * 7, fy + r * 7, fx + (c + 1) * 7, fy + (r + 1) * 7],
                         fill=(20, 20, 20) if (r + c) % 2 == 0 else (255, 255, 255))
+    # v4: grandstand with crowd dots (top left); podium steps (bottom
+    # right); desert dunes behind the track
+    d.rectangle([w * 0.04, h * 0.26, w * 0.30, h * 0.44], fill=(90, 95, 110))
+    d.rectangle([w * 0.04, h * 0.26, w * 0.30, h * 0.30], fill=(200, 162, 75))
+    for r in range(2):
+        for c in range(6):
+            d.ellipse([w * (0.06 + c * 0.04), h * (0.33 + r * 0.05),
+                       w * (0.08 + c * 0.04), h * (0.36 + r * 0.05)],
+                      fill=(255, 255, 255) if (r + c) % 2 else (240, 210, 120))
+    d.polygon([(0, h * 0.62), (w * 0.30, h * 0.52), (w * 0.60, h * 0.62)], fill=(120, 100, 70))
+    for i, ph in enumerate([0.08, 0.14, 0.05]):
+        px = w * (0.80 + i * 0.055)
+        d.rectangle([px, h * (0.86 - ph), px + w * 0.05, h * 0.86], fill=(200, 162, 75))
     pill(d, w * 0.30, h * 0.06, "POLE 1:21.695", BRICK, size=10)
 
 def scene_rakhine(d, w, h):
@@ -707,6 +928,16 @@ def scene_rakhine(d, w, h):
     # birds
     d.arc([w * 0.12, h * 0.16, w * 0.18, h * 0.21], 200, 340, fill=INK, width=2)
     d.arc([w * 0.18, h * 0.16, w * 0.24, h * 0.21], 200, 340, fill=INK, width=2)
+    # v4: village huts on the left; a river band along the base; a jet
+    for (hx, hw) in [(0.06, 0.14), (0.20, 0.12)]:
+        d.rectangle([w * hx, h * 0.72, w * (hx + hw), h * 0.86], fill=(190, 170, 130))
+        d.polygon([(w * (hx - 0.01), h * 0.72), (w * (hx + hw / 2), h * 0.60),
+                   (w * (hx + hw + 0.01), h * 0.72)], fill=(140, 100, 60))
+        d.rectangle([w * (hx + hw / 2 - 0.015), h * 0.78, w * (hx + hw / 2 + 0.015),
+                     h * 0.86], fill=(90, 66, 44))
+    d.rectangle([0, h * 0.88, w, h], fill=(70, 110, 140))
+    d.polygon([(w * 0.72, h * 0.10), (w * 0.84, h * 0.13), (w * 0.76, h * 0.16),
+               (w * 0.70, h * 0.14)], fill=(50, 55, 65))
     pill(d, w * 0.30, h * 0.06, "9 KILLED", BRICK, size=11)
 
 SCENE_FNS = {
@@ -724,7 +955,7 @@ def draw_map(d, x, y, w, h):
     d.text((x + w - d.textlength("15 PLACES", font=font(9, bold=True)), y + 2),
            "15 PLACES", font=font(9, bold=True), fill=BRICK)
     my = y + 20
-    mh = h - 20 - 58  # reserve legend
+    mh = h - 20 - 44  # reserve numbered place list
     d.rectangle([x, my, x + w, my + mh], fill=OCEAN, outline=INK, width=1)
     # equirectangular: lon -180..180, lat -58..84
     def proj(lon, lat):
@@ -758,14 +989,13 @@ def draw_map(d, x, y, w, h):
         s = str(n)
         f = font(8, bold=True)
         d.text((px - d.textlength(s, font=f) / 2, py - 5), s, font=f, fill=(255, 255, 255))
-    # legend: 3 cols x 4 rows
+    # numbered place list (3 lines x 5 places; region counts now live in
+    # the region pill strip at the top, so the map legend is the pin index)
     ly = my + mh + 6
-    col_w = w // 3
-    for i, (name, cnt) in enumerate(REGION_INDEX):
-        cx = x + (i % 3) * col_w
-        cy = ly + (i // 3) * 13
-        d.rectangle([cx, cy + 1, cx + 9, cy + 10], fill=REGION_COLORS[name])
-        d.text((cx + 12, cy), "%s %d" % (name, cnt), font=font(9), fill=INK)
+    lf = font(8, bold=True)
+    for row in range(3):
+        parts = MAP_PLACES[row * 5:(row + 1) * 5]
+        d.text((x, ly + row * 12), "  ·  ".join(parts), font=lf, fill=INK)
 
 # ================= scene panel =================
 def draw_scene_panel(page, x, y, w, h, story, hero=False):
@@ -826,7 +1056,7 @@ def draw_scene_panel(page, x, y, w, h, story, hero=False):
 def numbers_strip(d, x, y, w, h):
     """Navy numbers strip with a clean gold border (TOP only)."""
     d.rectangle([x, y, x + w, y + h], fill=INK, outline=GOLD, width=1)
-    col_w = w / 6.0
+    col_w = w / 7.0
     for i, (num, lab) in enumerate(NUMBERS):
         cx = x + col_w * (i + 0.5)
         nf = font(20, bold=True)
@@ -838,6 +1068,23 @@ def numbers_strip(d, x, y, w, h):
         if i:
             d.line([x + col_w * i, y + 6, x + col_w * i, y + h - 6],
                    fill=(90, 100, 120), width=1)
+
+def region_pills(d, x, y, w, h=18):
+    """One row of coloured region pills with story counts (total 42),
+    centred to fill the width — the top-2 style region strip."""
+    f = font(9, bold=True)
+    widths = []
+    for name, cnt in REGION_INDEX:
+        txt = "%s %d" % (name, cnt)
+        widths.append(d.textlength(txt, font=f) + 18)
+    gap = max(6, int((w - sum(widths)) // (len(widths) - 1)))
+    total = sum(widths) + gap * (len(widths) - 1)
+    cx = x + (w - total) // 2
+    for (name, cnt), pw in zip(REGION_INDEX, widths):
+        txt = "%s %d" % (name, cnt)
+        d.rounded_rectangle([cx, y, cx + pw, y + h], radius=h // 2, fill=REGION_COLORS[name])
+        d.text((cx + 9, y + 4), txt, font=f, fill=(255, 255, 255))
+        cx += pw + gap
 
 def desk_label(d, x, y, w, text):
     d.rectangle([x, y, x + w, y + 19], fill=INK)
@@ -856,7 +1103,7 @@ def render():
     while d.textlength(title, font=tf) > CW:
         tf = font(tf.size - 1, bold=True, serif=True)
     d.text(((W - d.textlength(title, font=tf)) / 2, y), title, font=tf, fill=INK)
-    y += 56
+    y += 54
     dl = "SATURDAY, 28 NOVEMBER 2026"
     d.text((MARGIN, y), dl, font=font(12, bold=True), fill=BRICK)
     # NOTE: no counts in this line — they live in the numbers strip below.
@@ -869,9 +1116,12 @@ def render():
     d.line([MARGIN, y, W - MARGIN, y], fill=RULE, width=1)
     y += 7
     # ---- numbers strip at TOP (navy, bordered) — counts live here only ----
-    strip_h = 42
+    strip_h = 40
     numbers_strip(d, MARGIN, y, CW, strip_h)
     y += strip_h + 6
+    # ---- region pill strip (coloured pills, counts total 42) ----
+    region_pills(d, MARGIN, y, CW)
+    y += 18 + 5
     # ---- UTC strip (two staggered label levels so no two labels collide) ----
     d.text((MARGIN, y + 20), "THE DAY IN UTC", font=font(11, bold=True), fill=INK)
     ax0, ax1 = MARGIN + 128, W - MARGIN
@@ -893,23 +1143,23 @@ def render():
     y += 52
     # ---- heroes: 3 large ----
     y += 6
-    heroes_h = 174
+    heroes_h = 166
     hw = [376, 292, 292]
     hx = MARGIN
     for i, st in enumerate(SCENES[:3]):
         draw_scene_panel(page, hx, y, hw[i], heroes_h, st, hero=True)
         hx += hw[i] + 8
-    y += heroes_h + 6
+    y += heroes_h + 5
     # ---- desk row 1: AMERICAS & ASIA (scenes 4-8) ----
     desk_label(d, MARGIN, y, CW, "REGION DESK  —  THE AMERICAS  &  ASIA")
     y += 19 + 4
-    row_h = 118
+    row_h = 114
     pw = 188
     px = MARGIN
     for st in SCENES[3:8]:
         draw_scene_panel(page, px, y, pw, row_h, st, hero=False)
         px += pw + 9
-    y += row_h + 6
+    y += row_h + 5
     # ---- desk row 2: EUROPE & MIDDLE EAST (scenes 9-13) ----
     desk_label(d, MARGIN, y, CW, "REGION DESK  —  EUROPE  &  THE MIDDLE EAST")
     y += 19 + 4
@@ -917,7 +1167,7 @@ def render():
     for st in SCENES[8:13]:
         draw_scene_panel(page, px, y, pw, row_h, st, hero=False)
         px += pw + 9
-    y += row_h + 6
+    y += row_h + 5
     # ---- bottom area: map + ALSO ON (takes all remaining space to the footer) ----
     bottom_start = y
     date_h, foot_h = 20, 42
@@ -969,8 +1219,8 @@ def render():
           "Focus Taiwan · BusinessDay · WaPo · MSF.")
     d.text((MARGIN, y), f2, font=font(9), fill=INK_SOFT)
     y += 12
-    f3 = ("Tags: CONFIRMED = verified by wire  ·  CLAIM = asserted, not independently verified  ·  "
-          "REPORTED = first reported that day.  All times UTC.")
+    f3 = ("Tags: OFFICIAL = an authority's word  ·  CONFIRMED = verified by 2+ outlets  ·  "
+          "REPORTED = witnesses or one outlet  ·  CLAIM = one side, unverified.  All times UTC.")
     d.text((MARGIN, y), f3, font=font(9), fill=INK_SOFT)
     return page
 

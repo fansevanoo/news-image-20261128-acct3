@@ -5,16 +5,16 @@ Stdlib only. Regenerates entry.png with build.py when Pillow is available;
 otherwise falls back to copying the entry.png shipped in this repo, so the
 program always produces a valid image and exits 0.
 
-Revision v5 (29 Nov 2026): v3 of the acct3 entry — v2 scored LOWER
-(97.34%, rank 2277 vs v1 97.90%, rank 777): the ALSO ON time+status tags
-shrank the font to 7px and hurt legibility. v3 reverts ALSO ON to the
-clean v1 format (text + source only, font 8-10px); the Taiwan seat
-graphic (KMT 11 / DPP 10 / IND 1, CEC counts) is rebuilt with its own
-clean band (illustration ends at 0.74h, seat panel 0.74-1.0h); the bigger
-v2 map is kept (taller, 15 dots); FIELDS honestly recounts to 9.
-Numbers strip stays at the TOP; bottom stays clean.
-Verified v3 entry: 198,776 bytes,
-sha256 723dc614d07b4b01f07fe9438707cfda2f7cbe82e50aa6ce30f62ceade3e4d60
+Revision v6 (29 Nov 2026): v4 of the acct3 entry — top-1/top-2 study:
+all 13 scenes enriched (Taipei 101 + voters + planes; supply ship +
+penguins + ITLOS 18-3; Melbourne skyline + tram + crowd; +3-6 elements
+per small scene); FIELDS honestly recounted by TOPIC = 20 (v3's "9"
+counted data fields); region pill strip (counts total 42) under the
+numbers strip; numbered place list under the map; OFFICIAL status added
+(scenes 2, 12) + full status legend in the footer; numbers strip now
+7 columns incl. 13 DRAWN SCENES. ALSO ON stays clean v1 format.
+Verified v4 entry: 214,985 bytes,
+sha256 aea06dc4fbecb5b6a9fa6cf82f29bf9d42f8a20d1d59df8876f3a893b949f2bf
 (deterministic across build.py 3x and both main.py paths).
 """
 import os
